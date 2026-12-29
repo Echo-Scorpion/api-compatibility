@@ -5,12 +5,10 @@ release branches or response-time guarantees have been established.
 
 ## Report privately
 
-Use [GitHub private vulnerability reporting](https://github.com/Echo-Scorpion/api-compatibility/security/advisories/new)
-when the repository offers **Report a vulnerability**. If that option is
-unavailable, contact the repository owner through the private channel used
-to arrange access. If you have no private route, request a private contact
-method from the maintainer without disclosing the issue. Never put sensitive
-details in an issue, pull request, public discussion or CI log.
+[Report a vulnerability privately on GitHub](https://github.com/Echo-Scorpion/api-compatibility/security/advisories/new).
+If you cannot use the form, ask the maintainer for a confidential contact
+method without disclosing the issue. Never put sensitive details in an
+issue, pull request, public discussion or CI log.
 
 Include the affected revision, operating system, tool versions, impact and
 the smallest safe fictional reproduction. Remove real packet data, secrets,

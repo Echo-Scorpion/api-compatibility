@@ -1,5 +1,7 @@
 # API Compatibility
 
+[![Compatibility checks on main](https://github.com/Echo-Scorpion/api-compatibility/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Echo-Scorpion/api-compatibility/actions/workflows/ci.yml) · [Apache-2.0](LICENSE)
+
 Find the request or reply that breaks a client. Compare two OpenAPI 3.1
 documents against one concrete exchange, then run generated TypeScript clients
 against the same exchange using local mock responses.
@@ -62,15 +64,18 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm test
 ```
 
-The test generates and compiles both SDK versions. It checks three response
-profiles per version and prints a PASS line for each of cases 05, 12 and 13.
-For case 05 the previous strict profile rejects `zone`, the generated direct
-Zod parser drops it, and the fetch SDK with the generated validator returns
-it. Strictness here is an explicit top-level override.
+The [client test](tools/check_sdk.py) compiles both SDK versions and runs
+three profiles per version against local mock replies. It prints one PASS
+line per case when the clients behave as expected, including expected rejections.
 
-[Case 13](examples/13-js-integer-loss/) passes **all four** contract checks.
-Plain JavaScript still turns `9007199254740993` into `9007199254740992`.
-That is a runtime observation the schema checks alone cannot establish.
+| Reply | Python packet decision | What the generated clients do |
+| --- | --- | --- |
+| [05 · Add `zone`](examples/05-strict-old-client/) | [Breaking](expected/05-strict-old-client.json) | The old strict reader rejects `zone`. The old direct Zod parser drops it, while the validated fetch call returns it. |
+| [12 · Omit `zone`](examples/12-zone-absent/) | [Compatible](expected/12-zone-absent.json) | All six profiles accept the reply. |
+| [13 · Large integer](examples/13-js-integer-loss/) | [Compatible](expected/13-js-integer-loss.json) | Plain JavaScript rounds `9007199254740993` to `9007199254740992`. The validated and strict profiles reject `held` in both versions. |
+
+Strictness is an explicit top-level override. Case 13 shows why a passing
+schema check alone cannot establish what value a caller receives.
 
 ## Make a review
 
@@ -83,8 +88,9 @@ Open `work/example-review/index.html` or read `report.md`. Use a fresh
 output directory for each run. The default review lists unobserved tools.
 For the full HTTP, structural and client evidence, follow the
 [tool setup](docs/running.md) and add `--with-tools --require-evidence`
-to `audit`. The browser replay separately exercises stale reads, interrupted
-updates and revoked access with fictional stock data.
+to `audit`. The browser replay exercises stale reads, interrupted updates
+and revoked access with fictional stock data. The [CI checks](docs/verification.md)
+run the SDK test with Node 24. Browser replay and oasdiff run separately.
 
 ## What the result covers
 
@@ -105,5 +111,5 @@ See [how to read a report](docs/review.md), [test and build instructions](docs/v
 ## License
 
 Apache-2.0 © 2026 Echo-Scorpion. See [LICENSE](LICENSE), [NOTICE](NOTICE)
-and [third-party notices](THIRD_PARTY_NOTICES.md). The Node package is
-private tooling for this repository. Install the Python package from source.
+and [third-party notices](THIRD_PARTY_NOTICES.md). The Node package supplies
+tools for this checkout. Install the Python package from source.
