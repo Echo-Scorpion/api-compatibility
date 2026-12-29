@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "api-packet-review"
+version = "0.1.0"
+description = "Check OpenAPI request and response examples against versioned schemas and clients"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
+authors = [{name = "Echo-Scorpion"}]
+keywords = ["openapi", "json-schema", "api-compatibility", "contract-testing"]
+requires-python = ">=3.13,<3.15"
+dependencies = ["jsonschema==4.25.1"]
+
+[project.urls]
+Repository = "https://github.com/Echo-Scorpion/api-compatibility"
+Issues = "https://github.com/Echo-Scorpion/api-compatibility/issues"
+Documentation = "https://github.com/Echo-Scorpion/api-compatibility/blob/main/docs/running.md"
+
+[project.optional-dependencies]
+http = ["openapi-core==0.23.1", "requests==2.32.5"]
+
+[project.scripts]
+api-packet = "api_review.cli:packet_main"
+api-review = "api_review.cli:main"
+
+[tool.setuptools]
+packages = ["api_review"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+api_review = ["js/*.mjs", "js/*.js", "assets/*.html", "fixtures/*.json"]
+
+[tool.ruff]
+line-length = 100

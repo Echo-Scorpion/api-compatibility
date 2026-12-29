@@ -1,0 +1,11 @@
+{
+  "operation": "previewOrder",
+  "status": "invalid_example",
+  "checks": {
+    "old_request": false,
+    "new_request": false,
+    "new_response": true,
+    "old_response": true
+  },
+  "affected": []
+}

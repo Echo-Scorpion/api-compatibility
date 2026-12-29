@@ -1,0 +1,11 @@
+{
+  "operation": "previewOrder",
+  "request": {
+    "part": "0007",
+    "packs": 2
+  },
+  "response": {
+    "kind": "review",
+    "reason": "No stock"
+  }
+}

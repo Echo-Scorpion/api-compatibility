@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>API compatibility review</title>
+<style>
+:root{--ink:#172f38;--muted:#53666c;--paper:#fff;--panel:#f5f8f8;--line:#d9e2e2;--accent:#006963;--danger:#ae3823;--rust:#92351d;--amber:#875000;--ok:#00684c;--mono:Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:15px/1.55 system-ui,sans-serif;color:var(--ink)}
+button,select,input{font:inherit;color:inherit}
+a{color:var(--accent);text-underline-offset:3px}
+button,select{cursor:pointer}
+button,select,input{background:white;border:1px solid #a8b9bc;padding:8px 12px;border-radius:5px}
+button:hover,select:hover{background:#e8f3f1}
+:focus-visible{outline:3px solid #007d75;outline-offset:3px}
+header{background:var(--ink);color:white;font-weight:630;display:flex;align-items:center;gap:13px;padding:15px 26px}
+header svg{color:#75dace;flex:none}
+header .note{margin-left:auto;color:#c3dcdd;font-weight:450}
+header a{color:white;font-weight:500}
+header a:focus-visible{outline-color:#77e9db}
+#workspace{display:grid;grid-template-columns:clamp(288px,25vw,355px) 1fr;margin:auto;max-width:1700px}
+aside{padding:25px 14px 40px;background:var(--panel);border-right:1px solid var(--line);position:sticky;top:0;max-height:100dvh;overflow:auto;min-height:calc(100dvh - 59px)}
+.cap{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.25px;color:var(--muted)}
+#filters{padding:0 8px;display:grid;gap:10px}
+#filters label{display:flex;align-items:center;justify-content:space-between}
+#filters input,#filters select{min-width:0;width:100%;font-size:14px}
+#filters select{width:100%}
+#queue{margin-top:18px;display:grid;gap:3px}
+#queue a{padding:11px 9px 11px 10px;line-height:1.4;border-radius:5px;display:grid;grid-template-columns:24px 1fr auto;gap:6px;align-items:baseline;color:var(--ink);text-decoration:none;border-left:3px solid transparent}
+#queue a:hover{background:#e6eeef}
+#queue a[aria-current]{background:#daeeeb;border-left-color:var(--accent);font-weight:640}
+#queue small{font:13px var(--mono);color:var(--muted)}
+#queue span{font-size:12px;font-weight:650}
+#queue b{font-size:14px;font-weight:inherit;overflow-wrap:anywhere}
+#empty{padding:12px}
+[hidden]{display:none!important}
+.hold,.repair,.bad{color:var(--danger)}
+.review{color:var(--amber)}
+.pass_example,.good{color:var(--ok)}
+main{padding:34px clamp(22px,4vw,70px) 84px;min-width:0;max-width:1160px}
+main:focus{outline:0}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(26px,2.6vw,38px);line-height:1.2;letter-spacing:-.04em}
+h2{font-size:19px;letter-spacing:-.025em;font-weight:675;line-height:1.3}
+h3{font-size:15px}
+p+p{margin-top:6px}
+.title,.line,.trace,.split,.links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.title,.split{justify-content:space-between}
+.title{margin:9px 0 12px}
+.flag{padding:5px 12px;font-weight:700;border-radius:5px;background:#f9eae5}
+.flag.review{background:#fff2d6}
+.flag.pass_example{background:#def2e7}
+.line{font-size:14px;color:var(--muted)}
+.line strong{color:var(--ink)}
+code,pre{font:14px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+pre{margin:4px 0;padding:12px 14px;background:var(--panel);border-radius:5px;color:#143f45}
+code{font-size:.95em}
+.trace{display:grid;grid-template-columns:1fr 24px 1fr;border-top:1px solid var(--line);padding:12px 0;gap:14px}
+.trace b{display:block;font-size:14px}
+.trace small,small,.sub{font-size:13px;color:var(--muted)}
+.arrow{color:var(--muted);font-size:20px}
+section{margin-top:30px}
+section>h2{margin-bottom:13px}
+.direction{border-bottom:1px solid var(--line)}
+.sample{margin:9px 0 0}
+.issue{margin:18px 0;padding-left:17px;border-left:3px solid var(--danger)}
+.issue h3{margin:0 0 6px}
+.issue.review,.issue.note{border-color:#d6902f;color:var(--ink)}
+.issue.note{border-color:var(--accent)}
+.pair{margin:12px 0 9px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pair>div{min-width:0}
+.pair pre{height:calc(100% - 24px)}
+.pair div:first-child pre{background:#fdf2ed;color:#732916}
+.pair div:nth-child(2) pre{background:#eaf6f1;color:#0b5646}
+.pair.changed div:first-child pre{background:var(--panel);color:var(--ink)}
+.pair.changed div:nth-child(2) pre{background:#fdf2ed;color:#732916}
+.cap code{text-transform:none;letter-spacing:normal;font-size:14px;color:var(--ink)}
+details{border-top:1px solid var(--line);padding:11px 2px}
+summary{cursor:pointer;color:var(--accent);font-weight:640;padding:6px 0}
+details p{margin:7px 0}
+.scroll{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:9px 12px 9px 2px;vertical-align:top}
+th{font-weight:620;color:var(--muted)}
+.sdk{padding:11px 0;border-bottom:1px solid var(--line)}
+.sdk pre{margin:4px 0 8px}
+#sections{display:flex;flex-wrap:wrap;gap:0 22px;border-bottom:1px solid var(--line);margin:20px 0}
+#sections a{font-size:14px;display:block;padding:8px 0;font-weight:590;text-decoration:none;border-bottom:2px solid transparent}
+#sections a:hover{border-color:var(--accent)}
+#sections small{margin-left:5px}
+#copyStatus{margin:6px 0;font-size:13px}
+#copy{font-size:14px;font-weight:600;padding:8px 14px;color:var(--accent)}
+#toList{display:none}
+footer{color:var(--muted);font-size:13px;padding:12px 0;border-top:1px solid var(--line);margin-top:30px}
+@media(max-width:850px){
+#workspace{display:block}aside{position:static;min-height:auto;max-height:none;padding:14px;border-right:0;border-bottom:1px solid var(--line)}
+#filters{grid-template-columns:1fr 1fr;padding:0}#filters label{grid-column:1/-1}
+#queue{display:flex;overflow:auto;margin-top:9px;padding:6px 4px}
+#queue a{flex:0 0 auto;min-height:44px}#toList{display:inline}
+header{padding:13px 17px;font-size:14px}header .note{display:none}header a{margin-left:auto}
+main{padding:21px 18px 45px}
+}
+@media(max-width:550px){.pair{grid-template-columns:1fr;gap:8px}#sections{gap:0 15px}.trace{gap:8px}.trace b{font-size:13px}
+#sections a{font-size:13px}#filters select,#filters input{font-size:16px;padding:8px 6px}.line{gap:4px 10px}td,th{font-size:13px}}
+@media print{aside,header,#sections,#copy,#toList{display:none}#workspace{display:block}main{padding:0}.issue,pre{break-inside:avoid}details>*{display:block}}
+</style>
+</head>
+<body>
+<header><svg width="29" height="29" aria-hidden="true" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 9h24m-6-6 6 6-6 6M28 21H4m6-6-6 6 6 6"/></svg>API compatibility review <span class="note">Fictional inputs · Offline</span><a href="report.md">Full report</a></header>
+<noscript>Open the full Markdown report to read this review without JavaScript.</noscript>
+<div id="workspace">
+<aside id="packets" aria-label="Packet selection">
+<div id="filters">
+<label class="cap" for="search">Packets <span id="count" aria-live="polite"></span></label>
+<input id="search" type="search" placeholder="Search" aria-description="Search case names, operations, affected paths or structural changes">
+<select id="filter" aria-label="Filter by finding"><option value="all">All findings</option><option value="hold">Hold</option><option value="repair">Repair sample</option><option value="review">Review</option><option value="pass_example">Pass for example</option><option value="request">Request breaks</option><option value="response">Response breaks</option><option value="sdk">Observed SDK failures</option><option value="rollback">Rollback risk</option><option value="gaps">Missing evidence</option></select>
+</div>
+<nav id="queue" aria-label="Packets"></nav>
+<div id="empty" hidden><p>No matching packet.</p><button id="reset">Clear filters</button></div>
+</aside>
+<main tabindex="-1" id="detail"></main>
+</div>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+/*VIEW*/
+</script>
+</body>
+</html>

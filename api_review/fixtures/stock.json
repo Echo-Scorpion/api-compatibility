@@ -1,0 +1,31 @@
+{
+  "format":"stock-replay/1",
+  "inputs":{
+    "initial":{"part":"0007","on_hand":"316.00","held":22,"revision":"9007199254740992"},
+    "other":{"part":"0008","on_hand":"12.00","held":4,"revision":"9","bin":"B03"},
+    "current":{"part":"0007","on_hand":"323.00","held":22,"revision":"9007199254740993","bin":null}
+  },
+  "expect":{
+    "initial":{"part":"0007","revision":"9007199254740992","presence":"omitted","available":"294"},
+    "other":{"part":"0008","revision":"9","presence":"value","available":"8"},
+    "current":{"part":"0007","revision":"9007199254740993","presence":"null","available":"301"}
+  },
+  "commits":[
+    ["select A1","A","loading","",""],
+    ["A1 reply","A","current","9007199254740992","294"],
+    ["refresh A2","A","loading","",""],
+    ["select B3","B","loading","",""],
+    ["return A4","A","loading","",""],
+    ["B3 cleanup","A","loading","",""],
+    ["A2 late reply","A","loading","",""],
+    ["A4 reply","A","current","9007199254740993","301"],
+    ["B3 late reply","A","current","9007199254740993","301"],
+    ["B3 late failure","A","current","9007199254740993","301"],
+    ["A2 late cleanup","A","current","9007199254740993","301"],
+    ["A5 incompatible","A","incompatible","",""],
+    ["recover A6","A","current","9007199254740993","301"],
+    ["A7 wrong item","A","incompatible","",""],
+    ["recover A8","A","current","9007199254740993","301"],
+    ["access revoked","A","revoked","",""]
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "operation": "previewOrder",
+  "request": {
+    "packs": 1
+  },
+  "response": {
+    "kind": "ok",
+    "total": "9.50"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "operation": "lookupStock",
+  "status": "breaking_example",
+  "checks": {
+    "old_request": true,
+    "new_request": true,
+    "new_response": true,
+    "old_response": false
+  },
+  "affected": [
+    "client_response"
+  ]
+}

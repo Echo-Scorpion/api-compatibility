@@ -1,0 +1,14 @@
+{
+  "operation": "previewOrder",
+  "status": "breaking_example",
+  "checks": {
+    "old_request": true,
+    "new_request": false,
+    "new_response": true,
+    "old_response": false
+  },
+  "affected": [
+    "server_request",
+    "client_response"
+  ]
+}

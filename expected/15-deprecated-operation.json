@@ -1,0 +1,11 @@
+{
+  "operation": "lookupStock",
+  "status": "compatible_example",
+  "checks": {
+    "old_request": true,
+    "new_request": true,
+    "new_response": true,
+    "old_response": true
+  },
+  "affected": []
+}

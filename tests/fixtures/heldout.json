@@ -1,0 +1,75 @@
+{
+  "format": "contract-holdout/1",
+  "control": {
+    "openapi": "3.1.0",
+    "info": {"title": "Inventory Lookup", "version": "1.0.0"},
+    "paths": {
+      "/lookup": {
+        "post": {
+          "operationId": "lookupStock",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object", "required": ["part"], "additionalProperties": false,
+                  "properties": {"part": {"type":"string"}, "bin": {"type":["string","null"]}}
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Inventory balance",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object", "required": ["on_hand","held"], "additionalProperties": false,
+                    "properties": {
+                      "on_hand": {"type":"string"}, "held": {"type":"integer","minimum":0}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "sample": {
+    "operation":"lookupStock","request":{"part":"0007","bin":null},"response":{"on_hand":"12.500000","held":0}
+  },
+  "mutations": [
+    {"id":"H01", "target":"request", "path":["required"],"value":["part","bin"],
+      "cases":[
+        {"request":{"part":"0007"},"forward":"server_request","reverse":"invalid_example"},
+        {"forward":"compatible_example","reverse":"compatible_example"}
+      ]},
+    {"id":"H02","target":"request","path":["properties","bin"],"value":{"oneOf":[{"type":"string"},{"const":null}]},
+      "cases":[
+        {"request":{"part":"0007"},"forward":"compatible_example","reverse":"compatible_example"},
+        {"forward":"compatible_example","reverse":"compatible_example"},
+        {"request":{"part":"0007","bin":"A03"},"forward":"compatible_example","reverse":"compatible_example"}
+      ]},
+    {"id":"H03","target":"response","path":["additionalProperties"],"value":true,
+      "cases":[
+        {"response":{"on_hand":"12.500000","held":0,"zone":"N"},"forward":"client_response","reverse":"invalid_example"},
+        {"forward":"compatible_example","reverse":"compatible_example"}
+      ]},
+    {"id":"H04","target":"response","path":["properties","held"],"value":{"oneOf":[{"type":"integer","minimum":0},{"const":0}]},
+      "cases":[
+        {"forward":"invalid_example","reverse":"client_response"},
+        {"response":{"on_hand":"12.500000","held":1},"forward":"compatible_example","reverse":"compatible_example"}
+      ]},
+    {"id":"H05","target":"response","path":["properties","held","minimum"],"value":-0.5,
+      "cases":[
+        {"forward":"compatible_example","reverse":"compatible_example"},
+        {"response":{"on_hand":"12.500000","held":-1},"forward":"invalid_example","reverse":"invalid_example"}
+      ]},
+    {"id":"H06","target":"response","path":["properties","held","minimum"],"value":"0",
+      "cases":[
+        {"forward":"invalid_schema","reverse":"invalid_schema"}
+      ]}
+  ]
+}

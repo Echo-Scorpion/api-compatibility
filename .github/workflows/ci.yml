@@ -1,0 +1,64 @@
+name: Compatibility checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Private checkouts require an explicit dispatch after checking runner allowance.
+    if: github.event.repository.private == false || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        python: ["3.13", "3.14"]
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements.lock -r tools/build.lock
+          python -m pip check
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check all packets and run unit tests
+        run: |
+          python verify.py
+          python verify.py --run python app.py
+          python -m unittest discover -s tests -v
+      - name: Compile and execute both client versions
+        run: npm test
+      - name: Compare builds and inspect distributions
+        run: |
+          python -m tools.pack --builder "$(command -v python)" --out dist
+          npm pack --offline --ignore-scripts --pack-destination dist
+          python -m tools.pack --check-node dist/*.tgz
+      - name: Exercise installed commands away from source
+        run: |
+          python -m pip install --no-deps dist/*.whl
+          cd "$RUNNER_TEMP"
+          python "$GITHUB_WORKSPACE/verify.py" --run api-packet
+          api-packet "$GITHUB_WORKSPACE/examples/05-strict-old-client" > decision.json
+          python -c 'import json, sys; assert json.load(open("decision.json")) == json.load(open(sys.argv[1]))' "$GITHUB_WORKSPACE/expected/05-strict-old-client.json"
+          api-review audit "$GITHUB_WORKSPACE/examples" --out reports
+          api-review verify reports

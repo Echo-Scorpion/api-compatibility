@@ -1,0 +1,11 @@
+{
+  "operation": "lookupStock",
+  "request": {
+    "part": "0007",
+    "bin": null
+  },
+  "response": {
+    "on_hand": "0.00",
+    "held": 0
+  }
+}

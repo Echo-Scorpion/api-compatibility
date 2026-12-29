@@ -1,0 +1,7 @@
+global-exclude *
+include pyproject.toml MANIFEST.in README.md LICENSE NOTICE THIRD_PARTY_NOTICES.md
+include api_review/__init__.py api_review/__main__.py api_review/captures.py api_review/cli.py
+include api_review/codec.py api_review/evidence.py api_review/packet.py api_review/reductions.py
+include api_review/replay.py api_review/reports.py api_review/views.py api_review/witness.py api_review/workflow.py
+include api_review/js/sdk.mjs api_review/js/replay.mjs api_review/js/review.js
+include api_review/fixtures/stock.json api_review/assets/review.html
