@@ -4,6 +4,8 @@ Start with the [decision rules](SPEC.md) and the [two directions](docs/review.md
 Try to reproduce the change using the smallest fictional packet that can fail.
 For sensitive reports follow [SECURITY.md](SECURITY.md).
 
+The [code of conduct](https://github.com/Echo-Scorpion/api-compatibility/blob/main/CODE_OF_CONDUCT.md) applies to case discussions and code review.
+
 ## A useful regression
 
 1. Pick a unique directory under `examples/` with `previous.json`,
